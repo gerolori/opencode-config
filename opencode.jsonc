@@ -52,14 +52,41 @@
           "limit": { "context": 1050000, "output": 128000 }
         },
         "deepseek-v4.1-flash": {
-          "modelID": "deepseek/deepseek-v4.1-flash:floor",
-          "name": "DeepSeek V4.1 Flash",
+          // Standard snapshot wire ID (no `:floor`): the explicit `only`/`order`
+          // below must not compete with the floor router's sort.
+          "modelID": "deepseek/deepseek-v4.1-flash-1017",
+          "name": "DeepSeek V4.1 Flash 1017",
           "capabilities": {
             "reasoning": { "supported": true, "effort": ["low", "high", "max"] },
             "temperature": true,
             "tools": true
           },
-          "limit": { "context": 1048576, "output": 16384 }
+          "limit": { "context": 1048576, "output": 16384 },
+          "body": {
+            "provider": {
+              // Static snapshot preference. Both `only` and `order` restrict the
+              // allowed fallback pool to these providers (no unlimited external
+              // fallback); no max_price / sort cap is set.
+              "only": [
+                "sail-research",
+                "ambient",
+                "tenstorrent",
+                "pearl-research",
+                "cloudflare",
+                "deepinfra"
+              ],
+              "order": [
+                "sail-research",
+                "ambient",
+                "tenstorrent",
+                "pearl-research",
+                "cloudflare",
+                "deepinfra"
+              ],
+              "allow_fallbacks": true,
+              "require_parameters": true
+            }
+          }
         }
       }
     },

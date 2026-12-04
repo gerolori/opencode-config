@@ -132,7 +132,7 @@ describe("providers and reasoning", () => {
     expect(config.providers.openrouter.package).toBe("@opencode/ai/providers/openrouter");
     expect(models["gpt-6-luna"].modelID).toBe("openai/gpt-6-luna");
     expect(models["gpt-5.6-luna"].modelID).toBe("openai/gpt-5.6-luna");
-    expect(models["deepseek-v4.1-flash"].modelID).toBe("deepseek/deepseek-v4.1-flash:floor");
+    expect(models["deepseek-v4.1-flash"].modelID).toBe("deepseek/deepseek-v4.1-flash-1017");
     expect(models["gpt-6-luna"].capabilities.reasoning).toEqual({
       supported: true,
       effort: ["low", "high", "max"],
@@ -162,6 +162,43 @@ describe("providers and reasoning", () => {
     expect(agents.plan.request).toBeUndefined();
     expect(agents.code.request.body.temperature).toBe(0.35);
     expect(agents.fetch.request.body.temperature).toBe(0.1);
+  });
+
+  test("deepseek snapshot pool is explicit and worker/primary pins stay unchanged", () => {
+    const model = config.providers.openrouter.models["deepseek-v4.1-flash"];
+    expect(model.modelID).toBe("deepseek/deepseek-v4.1-flash-1017");
+    const pool = [
+      "sail-research",
+      "ambient",
+      "tenstorrent",
+      "pearl-research",
+      "cloudflare",
+      "deepinfra",
+    ];
+    expect(model.body.provider).toEqual({
+      only: pool,
+      order: pool,
+      allow_fallbacks: true,
+      require_parameters: true,
+    });
+    expect(model.body.provider.only).toEqual(pool);
+    expect(model.body.provider.order).toEqual(pool);
+    expect(model.body.provider.max_price).toBeUndefined();
+    expect(model.body.provider.sort).toBeUndefined();
+
+    expect(agents.build.model).toEqual({
+      providerID: "openrouter",
+      model: "gpt-6-luna",
+      variant: "high",
+    });
+    expect(agents.plan.model).toEqual(agents.build.model);
+    for (const name of workers) {
+      expect(agents[name].model).toEqual({
+        providerID: "openrouter",
+        model: "deepseek-v4.1-flash",
+        variant: "low",
+      });
+    }
   });
 });
 

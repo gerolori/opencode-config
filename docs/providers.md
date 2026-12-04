@@ -79,6 +79,24 @@ main model does not move them.
 Do not change a pinned child model on resume unless the actual 2.x behavior is
 explicitly verified. `small_model` is unsupported in native config and removed.
 
+### DeepSeek snapshot provider pool
+
+The six workers route `deepseek-v4.1-flash` through an explicit OpenRouter
+provider pool on the standard snapshot wire ID
+`deepseek/deepseek-v4.1-flash-1017` (no `:floor`, so the explicit `order` does
+not compete with the floor router's sort). `body.provider` sets both `only` and
+`order` to the same fixed shortlist — `sail-research`, `ambient`,
+`tenstorrent`, `pearl-research`, `cloudflare`, `deepinfra` — plus
+`allow_fallbacks: true` and `require_parameters: true`; `max_price` and `sort`
+are intentionally absent. `only` is the allowlist that restricts the permitted
+fallback pool to those providers, and `order` sets their preference; together
+they are not an unlimited external fallback. Provider-level entries may cover
+multiple endpoints, including priority variants. This is a static snapshot switch
+with a cold cache: the order is not a guarantee of the cheapest live prices, and
+no price is enforced automatically. The pool mixes fp4/fp8/unknown quantization
+and float tiers; no quality-equivalence with the prior `:floor` route is claimed.
+The observation is a captured public routing snapshot, not a per-request quote.
+
 ## Native provider catalog and TinyFish
 
 The native catalog still lists `exa`, `firecrawl`, `parallel`, `tavily`, and `tinyfish`.
